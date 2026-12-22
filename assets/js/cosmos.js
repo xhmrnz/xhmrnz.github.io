@@ -348,7 +348,7 @@
   scene.add(field);
 
   /* ---------- the journey: where the hole sits at each part of the page ---------- */
-  let stops = [];
+  let stops = [], homeEnds = 0, orbits = null;
   let scrollNow = window.scrollY, scrollSmooth = scrollNow;
   const box = element => {
     const r = element.getBoundingClientRect();
@@ -364,6 +364,8 @@
     stops = [{at: 0, ...home}];
     const leave = Math.max(0, start.y - vh * 0.52);
     if (leave > 0) stops.push({at: leave, ...home});
+    homeEnds = leave;
+    orbits?.measure();
     if (preference.matches) {
       // No travelling for readers who asked for less motion.
       stops = [{at: 0, ...home}];
@@ -421,7 +423,7 @@
     plan();
     wake();
   }
-  function apply() {
+  function apply(delta = 0) {
     const u = hole.uniforms;
     place(scrollSmooth);
     const near = Math.min(1, pose.unit / 300);
@@ -438,6 +440,10 @@
     stars.uniforms.pointer.value.set(pointer.x, pointer.y);
     stars.uniforms.clock.value = elapsed;
     const edge = pose.unit * EXTENT;
+    orbits?.update({
+      delta, width, center: u.center.value, unit: pose.unit, yaw: u.orbit.value.x, elevation: u.orbit.value.y,
+      scroll: scrollSmooth, ends: homeEnds, ratio: renderer.getPixelRatio(), isPaused: paused
+    });
     holeMesh.visible = pose.light > 0.004 && pose.y > -edge && pose.y < height + edge;
   }
   function draw(now) {
@@ -445,7 +451,7 @@
     if (!ready || lost || document.hidden) return;
     const moving = Math.abs(scrollNow - scrollSmooth) > 0.3
       || Math.abs(pointer.targetX - pointer.x) + Math.abs(pointer.targetY - pointer.y) > 0.004
-      || orbit.distanceToSquared(target) > 1e-8 || Boolean(drag);
+      || orbit.distanceToSquared(target) > 1e-8 || Boolean(drag) || Boolean(orbits?.busy);
     // Gas alone needs 30 frames a second; travel uses every frame available.
     if (!moving && !paused && lastDraw && now - lastDraw < 30) {
       frame = requestAnimationFrame(draw);
@@ -476,7 +482,7 @@
     if (Math.abs(scrollNow - scrollSmooth) <= 0.3) scrollSmooth = scrollNow;
     pointer.x += (pointer.targetX - pointer.x) * follow(4);
     pointer.y += (pointer.targetY - pointer.y) * follow(4);
-    apply();
+    apply(delta);
     renderer.render(scene, camera);
     // Step the resolution down on machines that cannot keep up.
     if (delta > 0.055 && delta < 0.15) slowFrames++;
@@ -499,6 +505,7 @@
     if (resetButton) resetButton.hidden = !ready || lost;
     if (simulationPanel) simulationPanel.hidden = !ready || lost || !gravity;
     pad.tabIndex = ready && !lost ? 0 : -1;
+    document.documentElement.classList.toggle("motion-paused", paused);
     button.setAttribute("aria-pressed", String(paused));
     button.setAttribute("aria-label", paused ? "Play black hole animation" : "Pause black hole animation");
     button.querySelector(".motion-label").textContent = paused ? "Play animation" : "Pause animation";
@@ -651,5 +658,14 @@
   if (renderer.info.programs.some(program => program.diagnostics?.runnable === false)) { fail(); renderer.dispose(); return; }
   ready = true;
   document.documentElement.classList.add("cosmos-ready");
+  // The repositories behind the hole. If they cannot be drawn, the hole goes on alone.
+  orbits = window.HamOrbits?.({THREE, scene, shadow: SHADOW, wake, still: () => preference.matches}) || null;
+  if (orbits) {
+    renderer.compile(scene, camera);
+    if (renderer.info.programs.some(program => program.diagnostics?.runnable === false)) {
+      scene.remove(...orbits.parts);
+      orbits = null;
+    } else orbits.measure();
+  }
   sync();
 })();
