@@ -1,7 +1,6 @@
 /* The repositories button, built from cubes. At rest they form the button and a
  * few break loose at its edge; under the pointer the whole button comes apart.
  * On the way to the repositories page every cube flies to an orbit of the map.
- * It has its own small canvas that scrolls with the page, just behind the label.
  */
 window.HamCubes = ({THREE, button, common, chart, still, wake}) => {
   const ROWS = 9, MARGIN = 170;
@@ -96,20 +95,11 @@ window.HamCubes = ({THREE, button, common, chart, still, wake}) => {
     `
   });
 
-  let renderer = null, broken = false, mesh = null, columns = 0, repositories = 0;
-  const scene = new THREE.Scene(), camera = new THREE.Camera();
-  const canvas = document.createElement("canvas");
-  canvas.className = "cubes";
-  canvas.setAttribute("aria-hidden", "true");
-
-  function start() {
-    try {
-      renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true});
-    } catch { broken = true; return; }
-    renderer.setClearColor(0, 0);
-    document.getElementById("cosmos").after(canvas);
-    canvas.addEventListener("webglcontextlost", () => { broken = true; api.near = false; button.classList.remove("is-cubes", "is-apart"); canvas.remove(); });
-  }
+  let columns = 0, repositories = 0;
+  const stage = window.HamBlocks({THREE, button, material, frame: values.frame, margin: MARGIN, lost() {
+    api.near = false;
+    button.classList.remove("is-cubes", "is-apart");
+  }});
   function build(across, count) {
     columns = across; repositories = count;
     let state = 4711;
@@ -120,31 +110,7 @@ window.HamCubes = ({THREE, button, common, chart, still, wake}) => {
       home.set([(x + 0.5) / across, (y + 0.5) / ROWS, layer, Math.floor(random() * count)], n * 4);
       seed.set([random(), random(), random(), random()], n * 4);
     }
-    const box = new THREE.BoxGeometry(1, 1, 1), geometry = new THREE.InstancedBufferGeometry();
-    geometry.index = box.index;
-    geometry.setAttribute("position", box.attributes.position);
-    geometry.setAttribute("normal", box.attributes.normal);
-    geometry.setAttribute("home", new THREE.InstancedBufferAttribute(home, 4));
-    geometry.setAttribute("seed", new THREE.InstancedBufferAttribute(seed, 4));
-    geometry.instanceCount = total;
-    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-    mesh = new THREE.Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    scene.add(mesh);
-  }
-
-  /* The canvas stays inside the window's width, so the page never grows sideways. */
-  let shape = "";
-  function fit(box, width, height, whole) {
-    const left = whole ? 0 : Math.max(0, Math.floor(box.left - MARGIN)), top = whole ? 0 : Math.floor(box.top - MARGIN);
-    const w = whole ? width : Math.min(width, Math.ceil(box.right + MARGIN)) - left, h = whole ? height : Math.ceil(box.height + MARGIN * 2);
-    values.frame.value.set(left, top, w, h);
-    const pageTop = whole ? 0 : top + Math.round(scrollY), next = [left, pageTop, w, h, whole].join();
-    if (next === shape) return;
-    shape = next;
-    canvas.style.cssText = `position:${whole ? "fixed" : "absolute"};left:${left}px;top:${pageTop}px;width:${w}px;height:${h}px`;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.setSize(w, h, false);
+    stage.fill({home, seed});
   }
 
   const label = button.querySelector("[data-cubes-text]") || button, beside = button.parentElement.querySelector(".note-words");
@@ -166,12 +132,11 @@ window.HamCubes = ({THREE, button, common, chart, still, wake}) => {
     near: false,
     busy: false,
     update({delta, ease, width, height, lit, leaving, count, isPaused}) {
-      if (broken || !count) return;
+      if (stage.broken || !count) return;
       const box = button.getBoundingClientRect();
-      api.near = box.bottom > -MARGIN && box.top < height + MARGIN;
+      api.near = stage.near(height);
       if (!api.near && !leaving) { api.busy = false; return; }
-      if (!renderer) start();
-      if (broken) { api.near = false; return; }
+      if (!stage.start()) return;
       const across = Math.max(8, Math.round(box.width / (box.height / ROWS)));
       if (across !== columns || count !== repositories) build(across, count);
       const goal = lit && !still() ? 1 : 0, burst = values.burst;
@@ -186,9 +151,7 @@ window.HamCubes = ({THREE, button, common, chart, still, wake}) => {
       values.box.value.set(box.left, box.top, box.width, box.height);
       textBox(label, values.words);
       if (beside) textBox(beside, values.note);
-      fit(box, width, height, leaving > 0);
-      renderer.render(scene, camera);
-      if (renderer.info.programs.some(program => program.diagnostics?.runnable === false)) { broken = true; api.near = false; canvas.remove(); button.classList.remove("is-cubes", "is-apart"); return; }
+      if (!stage.render(box, width, height, leaving > 0)) return;
       button.classList.add("is-cubes");
       // The label turns light only once the cubes have really left it.
       button.classList.toggle("is-apart", burst.value > 0.3);

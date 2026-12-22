@@ -1,6 +1,7 @@
 /* Every public repository, in orbit behind the black hole: the same order,
  * colours and sizes as projects.xhmrnz.me/repositories.html. The hero button
- * lights them up, and sends them into the hole on the way to the projects.
+ * lights them up, and sends them into the hole on the way to the projects,
+ * together with the blocks that circle it (ring.js).
  * The repositories button is built from cubes (cubes.js). They fly off to form
  * the map that the repositories page opens with.
  * Drawn inside the scene of cosmos.js, underneath the hole itself.
@@ -329,6 +330,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     });
   }
   const cubes = mapLink && window.HamCubes ? window.HamCubes({THREE, button: mapLink, common, chart, still, wake}) : null;
+  const ring = window.HamRing ? window.HamRing({THREE, button: link, still}) : null;
   return {
     parts: [dust, bodies, chartDust, chartBodies],
     measure,
@@ -340,7 +342,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     get busy() {
       return Boolean(main.leaving || map.leaving) || Math.abs(shared.fade.value - shown) > 0.005
         || (shared.fade.value > 0.004 && Math.abs(shared.glow.value - (main.lit ? 1 : 0)) > 0.01)
-        || Boolean(cubes?.busy);
+        || Boolean(cubes?.busy || ring?.busy);
     },
     update({delta, width, height, center, unit, yaw, elevation, scroll, ends, ratio, isPaused}) {
       paused = isPaused;
@@ -351,6 +353,10 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       if (!isPaused && !quick) planets.forEach((planet, i) => { planet.angle += 0.085 * orbitOf(i, OUTER) ** -1.5 * speed * delta; });
       updateChart(width, height, ratio);
       cubes?.update({delta: isPaused ? 0 : delta, ease, width, height, lit: map.lit, leaving: map.leaving ? progress() : 0, count: planets.length, isPaused});
+      ring?.update({
+        delta: isPaused ? 0 : delta, ease, width, height, lit: main.lit, center, shadow: unit * shadow,
+        leaving: main.leaving ? Math.min(1, (performance.now() - main.leaving) / 580) : 0
+      });
 
       const away = Math.min(1, Math.max(0, (scroll - ends) / (innerHeight * 0.4)));
       shown = arrived ? 1 - away : 0;
