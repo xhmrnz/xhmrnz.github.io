@@ -44,9 +44,21 @@ coordinates using an affine parameter λ and E_infinity = 1:
     d²x/dλ² = -(3/2) L² x/r⁵
 
 The static camera's local initial direction is mapped to this coordinate
-system using its gravitational lapse. The velocity-Verlet ray integration has
-finite steps and a maximum of 180 iterations: high-order images near the
-critical photon orbit are not fully resolved. The horizon, photon sphere, and
+system using its gravitational lapse.
+
+Spherical symmetry makes each path planar, so it depends only on the angle
+between the viewing direction and the hole. Writing u = 1/r and φ for the angle
+swept around the hole, the same equation becomes
+
+    d²u/dφ² + u = (3/2) u²
+
+`assets/js/lens.js` solves it once with RK4 when the page opens and stores u and
+du/dφ in a 512 × 384 table, with columns crowded around the edge of the shadow.
+The shader looks up where each ray crosses the disk plane, which happens every
+half turn, instead of integrating every ray in every frame. The table reaches
+one and a half turns. The first two crossings are looked up directly. The third
+is thinner than a pixel, so it is drawn as an even hairline at its known angle.
+Disk detail finer than a pixel is averaged out. The horizon, photon sphere, and
 thin-disk inner edge use 1, 1.5, and 3 R_s, respectively. The apparent shadow
 is not a solid sphere at the event horizon.
 
@@ -69,9 +81,20 @@ Light-travel delays and full observer light curves therefore remain outside
 scope. Particle clock readouts show dτ/dt relative to infinity, not the slightly
 different proper-time rate of the finite-radius camera.
 
+## The page around it
+
+As the page scrolls, the hole changes place, size, and viewing angle, and near
+the end the disk is drawn narrower so it can frame the closing words. Field
+stars use the thin-lens image position, θ = (β + √(β² + 4θ_E²))/2. Their three
+depths, and nearby stars being bent like distant ones, are artistic choices.
+
 ## Verification
 
-Run node tests/gravity.test.cjs. Tests check conserved energy, subluminal
+Run `node tests/lens.test.cjs` for light paths: capture inside the critical
+angle, the conserved first integral, agreement with step-by-step integration in
+space, and the weak-field turn of 2 R_s/b.
+
+Run `node tests/gravity.test.cjs` for the particle. Tests check conserved energy, subluminal
 local speed, analytic circular period, scattering/infall outcomes, stability
 above the ISCO and instability below it, numerical convergence, and near-horizon
 clock/redshift behavior.
