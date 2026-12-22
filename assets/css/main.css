@@ -57,9 +57,6 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 .orbit-core { fill: #111; }
 .orbit-body { fill: #e2541b; transform-origin: 13px 13px; animation: circle 7s linear infinite; }
 .orbit-body path { fill: none; stroke: #e2541b; stroke-width: 1.2; stroke-linecap: round; }
-/* The light of the blocks that circle it (ring.js). */
-.cosmos-ready [data-orbit-link] { box-shadow: 0 0 44px -6px #ff6a2466; }
-.cosmos-ready [data-orbit-link]:hover { box-shadow: 0 0 60px -4px #ff7a33a8; }
 .motion-paused .orbit-body { animation-play-state: paused; }
 /* The repositories button: cubes.js draws its body, this keeps the label on top. */
 .about-repos { display: flex; align-items: center; gap: 40px; margin-top: 66px; color: #92918f; font-size: 12px; }
@@ -68,6 +65,10 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 .cubes-label { display: inline-flex; align-items: center; gap: 24px; }
 .button.is-cubes, .button.is-cubes:hover { background: none; box-shadow: none; transform: none; transition: color .35s; }
 .button.is-apart, .button.is-apart:hover { color: #fff; text-shadow: 0 0 6px #0a0a0a, 0 0 14px #0a0a0a, 0 1px 3px #0a0a0a; }
+.button.is-cubes[data-orbit-link] { box-shadow: 0 0 40px -12px #ff6a2455; transition: color .2s, box-shadow .5s; }
+.button.is-apart[data-orbit-link] { box-shadow: 0 0 60px -4px #ff6a2470; }
+.is-apart .orbit-path { stroke: #fff5; }
+.is-apart .orbit-core { fill: #fff; }
 .cubes-icon { transition: opacity .3s; }
 .is-apart .cubes-icon { opacity: 0; }
 .cubes { z-index: -1; pointer-events: none; }

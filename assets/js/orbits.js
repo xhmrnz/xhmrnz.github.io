@@ -1,7 +1,7 @@
 /* Every public repository, in orbit behind the black hole: the same order,
  * colours and sizes as projects.xhmrnz.me/repositories.html. The hero button
  * lights them up, and sends them into the hole on the way to the projects,
- * together with the blocks that circle it (ring.js).
+ * together with the blocks it is built from (ring.js).
  * The repositories button is built from cubes (cubes.js). They fly off to form
  * the map that the repositories page opens with.
  * Drawn inside the scene of cosmos.js, underneath the hole itself.
