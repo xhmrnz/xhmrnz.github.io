@@ -426,6 +426,11 @@
   function apply(delta = 0) {
     const u = hole.uniforms;
     place(scrollSmooth);
+    const trip = orbits?.travel(width, height);
+    if (trip) {
+      for (const key of ["x", "y", "tilt", "light"]) pose[key] += (trip[key] - pose[key]) * trip.t;
+      pose.unit *= (trip.unit / pose.unit) ** trip.t;
+    }
     const near = Math.min(1, pose.unit / 300);
     u.center.value.set(pose.x - pointer.x * 9 * near, pose.y - pointer.y * 7 * near);
     u.unit.value = pose.unit;
@@ -441,7 +446,7 @@
     stars.uniforms.clock.value = elapsed;
     const edge = pose.unit * EXTENT;
     orbits?.update({
-      delta, width, center: u.center.value, unit: pose.unit, yaw: u.orbit.value.x, elevation: u.orbit.value.y,
+      delta, width, height, center: u.center.value, unit: pose.unit, yaw: u.orbit.value.x, elevation: u.orbit.value.y,
       scroll: scrollSmooth, ends: homeEnds, ratio: renderer.getPixelRatio(), isPaused: paused
     });
     holeMesh.visible = pose.light > 0.004 && pose.y > -edge && pose.y < height + edge;

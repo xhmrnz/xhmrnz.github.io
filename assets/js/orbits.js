@@ -1,6 +1,8 @@
 /* Every public repository, in orbit behind the black hole: the same order,
  * colours and sizes as projects.xhmrnz.me/repositories.html. The hero button
  * lights them up, and sends them into the hole on the way to the projects.
+ * The repositories button is built from cubes (cubes.js). They fly off to form
+ * the map that the repositories page opens with.
  * Drawn inside the scene of cosmos.js, underneath the hole itself.
  */
 window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
@@ -11,20 +13,21 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
   // Saved copy, latest push first, for when GitHub does not answer: [language, KB].
   const SAVED = [["Rust",2655],["JavaScript",94],["",15],["",0],["Java",108],["CSS",8284],["Dart",1605],["Dart",4230],["Java",108],["Java",625],["Java",126],["Java",717],["Java",143],["Java",270],["Java",14377],["Java",298],["HTML",200],["Java",136],["Java",601],["Java",619],["Java",137],["Dart",109],["Dart",517],["JavaScript",15],["HTML",18014],["JavaScript",480],["JavaScript",300],["PHP",4923],["JavaScript",6776]];
   const HIDDEN = ["xhmrnz", "xhmrnz.github.io", "projects"];
-  const MAX = 40, DUST = 9000, INNER = 1.2, FAR = 7, ROLL = -0.07;
+  const MAX = 40, DUST = 9000, INNER = 1.2, OUTER = 3.3, FAR = 7, ROLL = -0.07;
   const link = document.querySelector("[data-orbit-link]");
   const hero = document.getElementById("home");
   if (!link || !hero) return null;
 
   /* ---------- drawing ---------- */
   const vectors = () => Array.from({length: MAX}, () => new THREE.Vector4());
-  const shared = {
+  const uniforms = () => ({
     path: {value: vectors()},   // orbit radius, angle, tilt, node
     look: {value: vectors()},   // colour, radius in units
     center: {value: new THREE.Vector2()}, unit: {value: 1}, reach: {value: 1},
     view: {value: new THREE.Vector2()}, quiet: {value: new THREE.Vector4()}, bottom: {value: 0},
     glow: {value: 0}, fall: {value: 0}, fade: {value: 0}, count: {value: 1}, ratio: {value: 1}
-  };
+  });
+  const shared = uniforms(), chart = uniforms();
   const common = `
     uniform vec4 path[${MAX}], look[${MAX}];
     uniform vec2 center, view;       // view: yaw, elevation
@@ -57,8 +60,8 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
         * smoothstep(-20.0, 120.0, page.y) * (1.0 - smoothstep(0.7, 1.0, t));
     }
   `;
-  const material = (vertexShader, fragmentShader, destination) => new THREE.ShaderMaterial({
-    uniforms: shared, vertexShader: common + vertexShader, fragmentShader,
+  const material = (vertexShader, fragmentShader, destination) => values => new THREE.ShaderMaterial({
+    uniforms: values, vertexShader: common + vertexShader, fragmentShader,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
     blendSrc: THREE.OneFactor, blendDst: destination,
     depthTest: false, depthWrite: false, transparent: true
@@ -81,7 +84,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPlace, 3));
   dustGeometry.setAttribute("stray", new THREE.BufferAttribute(dustStray, 2));
-  const dust = new THREE.Points(dustGeometry, material(`
+  const dustLook = material(`
     attribute vec2 stray;
     varying vec3 vLight;
     void main() {
@@ -103,11 +106,11 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       float d = length(gl_PointCoord - 0.5) * 2.0;
       gl_FragColor = vec4(vLight * (1.0 - smoothstep(0.3, 1.0, d)), 1.0);
     }
-  `, THREE.OneFactor));
+  `, THREE.OneFactor);
 
   const bodyGeometry = new THREE.BufferGeometry();
   bodyGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAX * 3).map((_, n) => n % 3 ? 0 : n / 3), 3));
-  const bodies = new THREE.Points(bodyGeometry, material(`
+  const bodyLook = material(`
     varying vec4 vLook;
     varying vec3 vLamp;   // direction of the hole, seen from this body; sprite edge
     varying float vGlow;
@@ -143,13 +146,23 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       vec3 color = mix(vLook.rgb * halo, sphere + vLook.rgb * halo * 0.4, disc);
       gl_FragColor = vec4(color, disc) * vLook.a;
     }
-  `, THREE.OneMinusSrcAlphaFactor));
-  dust.renderOrder = 1.1;
-  bodies.renderOrder = 1.2;
-  [dust, bodies].forEach(points => { points.frustumCulled = false; scene.add(points); });
+  `, THREE.OneMinusSrcAlphaFactor);
+  // The map shares the points and draws fewer of them.
+  const fewGeometry = new THREE.BufferGeometry();
+  ["position", "stray"].forEach(name => fewGeometry.setAttribute(name, dustGeometry.attributes[name]));
+  fewGeometry.setDrawRange(0, 5000);
+  const layer = (geometry, look, order) => {
+    const points = new THREE.Points(geometry, look);
+    points.frustumCulled = false;
+    points.renderOrder = order;
+    scene.add(points);
+    return points;
+  };
+  const dust = layer(dustGeometry, dustLook(shared), 1.1), bodies = layer(bodyGeometry, bodyLook(shared), 1.2);
+  const chartDust = layer(fewGeometry, dustLook(chart), 1.3), chartBodies = layer(bodyGeometry, bodyLook(chart), 1.4);
 
   /* ---------- the repositories ---------- */
-  let planets = [], outer = 3, arrived = false;
+  let planets = [], arrived = false;
   function settle(list) {
     planets = list.slice(0, MAX).map(([language, size, name], i) => ({
       name, angle: 0.9 + i * 2.399963, tilt: Math.sin(i * 1.7) * 0.05, node: i * 0.9, radius: 0.007 + 0.0052 * Math.log10(1 + size)
@@ -157,14 +170,29 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     planets.forEach((planet, i) => {
       const color = new THREE.Color(COLORS[list[i][0]] || "#b5b0a6");
       shared.look.value[i].set(color.r, color.g, color.b, planet.radius);
+      chart.look.value[i].copy(shared.look.value[i]);
     });
-    shared.count.value = planets.length;
+    shared.count.value = chart.count.value = planets.length;
+    tally(list);
     bodyGeometry.setDrawRange(0, planets.length);
     scatter(planets.length);
     dustGeometry.attributes.position.needsUpdate = dustGeometry.attributes.stray.needsUpdate = true;
     document.querySelectorAll("[data-orbit-count]").forEach(el => { el.textContent = list.length; });
     arrived = true;
     wake();
+  }
+  // The most used languages, as on the filter chips of the repositories page.
+  function tally(list) {
+    const box = document.querySelector("[data-orbit-languages]");
+    if (!box) return;
+    const totals = new Map();
+    list.forEach(([language]) => { if (COLORS[language]) totals.set(language, (totals.get(language) || 0) + 1); });
+    box.replaceChildren(...[...totals].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([language, total]) => {
+      const item = document.createElement("span");
+      item.textContent = language + " " + total;
+      item.style.setProperty("--dot", COLORS[language]);
+      return item;
+    }));
   }
   (async () => {
     const saved = SAVED.map((entry, i) => i ? entry : [...entry, "netlens"]);
@@ -200,45 +228,68 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     heroBottom = hero.getBoundingClientRect().bottom + scrollY;
   }
 
-  /* ---------- button ---------- */
+  /* ---------- buttons ---------- */
   const tag = document.querySelector(".orbit-tag");
-  const spinner = link.querySelector(".orbit-icon")?.getAnimations?.({subtree: true}) || [];
-  let hover = false, preview = false, leaving = 0;
-  const lightUp = on => {
-    hover = on;
-    spinner.forEach(animation => animation.updatePlaybackRate(on ? 3.5 : 1));
-    hero.classList.toggle("is-calling", on);
-    wake();
-  };
-  link.addEventListener("pointerenter", () => lightUp(true));
-  link.addEventListener("pointerleave", () => { if (!leaving) lightUp(false); });
-  link.addEventListener("pointercancel", () => lightUp(false));
-  link.addEventListener("focus", () => { if (link.matches(":focus-visible")) lightUp(true); });
-  link.addEventListener("blur", () => { if (!leaving) lightUp(false); });
-  // Touchscreens have no hover: show once what the button leads to.
-  if (matchMedia("(hover: none)").matches && !still()) {
-    setTimeout(() => { preview = true; wake(); setTimeout(() => { preview = false; }, 2600); }, 2200);
-  }
   let paused = false;
-  link.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (still() || paused || !arrived || shared.fade.value < 0.5) return;
-    event.preventDefault();
-    if (leaving) return;
-    lightUp(true);
-    leaving = performance.now();
-    document.documentElement.classList.add("is-departing");
-    // A timer, not the animation, opens the page: a slow machine still gets there.
-    setTimeout(() => { location.href = link.href; }, 620);
-  });
-  // Coming back with the Back button may restore this page as it was left.
-  addEventListener("pageshow", event => {
-    if (!event.persisted) return;
-    leaving = 0;
-    shared.fall.value = 0;
-    document.documentElement.classList.remove("is-departing");
-    lightUp(false);
-  });
+  function gate(element, {stage, wait, state, ready}) {
+    const gateway = {element, hover: false, preview: false, leaving: 0, get lit() { return this.hover || this.preview; }};
+    if (!element) return gateway;
+    const spinner = element.querySelector(".orbit-icon")?.getAnimations?.({subtree: true}) || [];
+    const lightUp = on => {
+      gateway.hover = on;
+      spinner.forEach(animation => animation.updatePlaybackRate(on ? 3.5 : 1));
+      stage.classList.toggle("is-calling", on);
+      wake();
+    };
+    element.addEventListener("pointerenter", () => lightUp(true));
+    element.addEventListener("pointerleave", () => { if (!gateway.leaving) lightUp(false); });
+    element.addEventListener("pointercancel", () => lightUp(false));
+    element.addEventListener("focus", () => { if (element.matches(":focus-visible")) lightUp(true); });
+    element.addEventListener("blur", () => { if (!gateway.leaving) lightUp(false); });
+    element.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (still() || paused || !arrived || !ready()) return;
+      event.preventDefault();
+      if (gate.busy) return;
+      gate.busy = true;
+      lightUp(true);
+      gateway.leaving = performance.now();
+      document.documentElement.classList.add(state);
+      // A timer, not the animation, opens the page: a slow machine still gets there.
+      setTimeout(() => { location.href = element.href; }, wait);
+    });
+    // Coming back with the Back button may restore this page as it was left.
+    addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      gate.busy = false;
+      gateway.leaving = 0;
+      document.documentElement.classList.remove(state);
+      lightUp(false);
+    });
+    return gateway;
+  }
+  // Touchscreens have no hover: show once what a button leads to.
+  const touch = matchMedia("(hover: none)").matches;
+  const show = gateway => {
+    const calling = on => { gateway.preview = on; if (gateway === map) mapLink.parentElement.classList.toggle("is-calling", on || gateway.hover); wake(); };
+    calling(true);
+    setTimeout(calling, 2600, false);
+  };
+
+  const main = gate(link, {stage: hero, wait: 620, state: "is-departing", ready: () => shared.fade.value > 0.5});
+  if (touch && !still()) setTimeout(show, 2200, main);
+
+  const MAP = 950;   // milliseconds from the button to the full map
+  const mapLink = document.querySelector("[data-map-link]");
+  const map = gate(mapLink, {stage: mapLink?.parentElement, wait: MAP + 90, state: "is-mapping", ready: () => Boolean(cubes?.near)});
+  if (touch && mapLink && "IntersectionObserver" in window && !still()) {
+    const once = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      once.disconnect();
+      setTimeout(show, 500, map);
+    }, {rootMargin: "0px 0px -22% 0px"});
+    once.observe(mapLink);
+  }
 
   /* ---------- every frame ---------- */
   let speed = 1, shown = 0;
@@ -254,33 +305,63 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     const grow = 0.5 * (gap + Math.sqrt(gap * gap + 4 * bend * bend)) / gap;
     return {x: shared.center.value.x + ax * grow, y: shared.center.value.y + ay * grow, near};
   }
+  const orbitOf = (i, end) => INNER + (end - INNER) * i / Math.max(1, planets.length - 1);
+  const smooth = t => t * t * t * (t * (6 * t - 15) + 10);
+  // How far the page has turned into the map, 0 to 1.
+  const progress = () => map.leaving ? smooth(Math.min(1, (performance.now() - map.leaving) / MAP)) : 0;
+
+  /* The map: every orbit in the place the repositories page shows it. */
+  function updateChart(width, height, ratio) {
+    const t = progress(), tall = width <= 800;
+    chartDust.visible = chartBodies.visible = t > 0.02;
+    chart.unit.value = width * (tall ? 0.165 : 0.115);
+    chart.center.value.set(width * (tall ? 0.5 : 0.7), height * (tall ? 0.3 : 0.495));
+    // The angle the repositories page looks from.
+    chart.view.value.set(0.35, 0.6);
+    chart.glow.value = 1;
+    chart.fade.value = Math.max(0, (t - 0.45) / 0.55);
+    chart.reach.value = 0;
+    chart.quiet.value.set(-1e5, -1e5, 0, 0);
+    chart.bottom.value = 1e5;
+    chart.ratio.value = ratio;
+    if (map.leaving) planets.forEach((planet, i) => {
+      chart.path.value[i].set(orbitOf(i, OUTER), planet.angle, planet.tilt, planet.node);
+    });
+  }
+  const cubes = mapLink && window.HamCubes ? window.HamCubes({THREE, button: mapLink, common, chart, still, wake}) : null;
   return {
-    parts: [dust, bodies],
+    parts: [dust, bodies, chartDust, chartBodies],
     measure,
-    get busy() {
-      return Boolean(leaving) || Math.abs(shared.fade.value - shown) > 0.005
-        || Math.abs(shared.glow.value - (hover || preview ? 1 : 0)) > 0.01;
+    /* Where the black hole flies while the map opens. The hole keeps its look. */
+    travel(width, height) {
+      const t = progress(), tall = width <= 800;
+      return t ? {t, x: width * (tall ? 0.5 : 0.7), y: height * (tall ? 0.3 : 0.495), unit: width * (tall ? 0.13 : 0.08), tilt: 0.6, light: 1} : null;
     },
-    update({delta, width, center, unit, yaw, elevation, scroll, ends, ratio, isPaused}) {
+    get busy() {
+      return Boolean(main.leaving || map.leaving) || Math.abs(shared.fade.value - shown) > 0.005
+        || (shared.fade.value > 0.004 && Math.abs(shared.glow.value - (main.lit ? 1 : 0)) > 0.01)
+        || Boolean(cubes?.busy);
+    },
+    update({delta, width, height, center, unit, yaw, elevation, scroll, ends, ratio, isPaused}) {
       paused = isPaused;
       const quick = still();
       const ease = rate => quick ? 1 : 1 - Math.exp(-delta * rate);
+      const lit = main.lit ? 1 : 0;
+      speed += ((lit || map.leaving ? 4.5 : 1) - speed) * ease(3);
+      if (!isPaused && !quick) planets.forEach((planet, i) => { planet.angle += 0.085 * orbitOf(i, OUTER) ** -1.5 * speed * delta; });
+      updateChart(width, height, ratio);
+      cubes?.update({delta: isPaused ? 0 : delta, ease, width, height, lit: map.lit, leaving: map.leaving ? progress() : 0, count: planets.length, isPaused});
+
       const away = Math.min(1, Math.max(0, (scroll - ends) / (innerHeight * 0.4)));
       shown = arrived ? 1 - away : 0;
       shared.fade.value += (shown - shared.fade.value) * ease(shown < shared.fade.value ? 14 : 2.2);
       dust.visible = bodies.visible = shared.fade.value > 0.004;
       if (!dust.visible) { tag?.classList.remove("is-shown"); return; }
-      const lit = hover || preview ? 1 : 0;
       shared.glow.value += (lit - shared.glow.value) * ease(lit ? 6 : 3);
-      speed += ((lit ? 4.5 : 1) - speed) * ease(3);
-      if (leaving) shared.fall.value = Math.min(1, (performance.now() - leaving) / 600);
+      shared.fall.value = main.leaving ? Math.min(1, (performance.now() - main.leaving) / 600) : 0;
       const reachOut = Math.max(center.x, width - center.x) / unit;
-      outer = Math.min(3.3, Math.max(2.1, reachOut * 0.95));
-      planets.forEach((planet, i) => {
-        const orbit = INNER + (outer - INNER) * i / Math.max(1, planets.length - 1);
-        if (!isPaused && !quick) planet.angle += 0.085 * orbit ** -1.5 * speed * delta;
-        shared.path.value[i].set(orbit, planet.angle, planet.tilt, planet.node);
-      });
+      const outer = Math.min(OUTER, Math.max(2.1, reachOut * 0.95));
+      planets.forEach((planet, i) => shared.path.value[i].set(orbitOf(i, outer), planet.angle, planet.tilt, planet.node));
       shared.center.value.copy(center);
       shared.unit.value = unit;
       shared.reach.value = unit * shadow * 1.35;
@@ -291,7 +372,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       shared.ratio.value = ratio;
       dustGeometry.setDrawRange(0, width <= 800 ? DUST * 0.55 : DUST);
       const star = planets.findIndex(planet => planet.name === "netlens");
-      const named = star >= 0 && lit > 0 && !leaving && shared.fade.value > 0.6;
+      const named = star >= 0 && lit > 0 && !main.leaving && shared.fade.value > 0.6;
       tag?.classList.toggle("is-shown", named);
       if (tag && named) {
         const at = locate(planets[star], shared.path.value[star].x);
