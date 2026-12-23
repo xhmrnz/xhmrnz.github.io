@@ -196,7 +196,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     }));
   }
   (async () => {
-    const saved = SAVED.map((entry, i) => i ? entry : [...entry, "netlens"]);
+    const saved = SAVED.map((entry, i) => i ? entry : [...entry, "pingcardia"]);
     try {
       const stop = new AbortController();
       setTimeout(() => stop.abort(), 1800);
@@ -294,7 +294,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
 
   /* ---------- every frame ---------- */
   let speed = 1, shown = 0;
-  // The same projection as in the shader, for the name beside NetLens.
+  // The same projection as in the shader, for the name beside Pingcardia.
   function locate(planet, orbit) {
     const {x: yaw, y: tilt} = shared.view.value, unit = shared.unit.value;
     const px = Math.cos(planet.angle) * orbit, py = Math.sin(planet.angle - planet.node) * planet.tilt * orbit, pz = Math.sin(planet.angle) * orbit;
@@ -377,7 +377,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       shared.bottom.value = heroBottom - scroll;
       shared.ratio.value = ratio;
       dustGeometry.setDrawRange(0, width <= 800 ? DUST * 0.55 : DUST);
-      const star = planets.findIndex(planet => planet.name === "netlens");
+      const star = planets.findIndex(planet => planet.name === "pingcardia");
       const named = star >= 0 && lit > 0 && !main.leaving && shared.fade.value > 0.6;
       tag?.classList.toggle("is-shown", named);
       if (tag && named) {

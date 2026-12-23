@@ -1,4 +1,4 @@
-/* Small page motion: heading reveals, depth while scrolling, and the NetLens
+/* Small page motion: heading reveals, depth while scrolling, and the Pingcardia
  * preview that leans toward the pointer. Everything stays still for readers
  * who ask for less motion.
  */
@@ -43,7 +43,7 @@
   window.addEventListener("resize", queue, {passive: true});
   drift();
 
-  /* NetLens preview */
+  /* Pingcardia preview */
   const work = document.querySelector(".work");
   const screen = document.querySelector(".work-screen");
   const canvas = document.querySelector(".work-pulse");
