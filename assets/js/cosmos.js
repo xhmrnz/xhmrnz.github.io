@@ -309,7 +309,8 @@
   scene.add(field);
 
   /* ---------- where the hole sits: in the middle of its pad ---------- */
-  const hero = document.getElementById("home");
+  const hero = document.getElementById("home"), grip = pad.appendChild(document.createElement("div"));
+  grip.className = "orbit-grip";
   const pose = {x: 0, y: 0, unit: 1};
   let orbits = null, hints = null;
   function plan() {
@@ -319,6 +320,9 @@
     pose.x = r.left + r.width / 2;
     pose.y = r.top + r.height / 2 + window.scrollY;
     pose.unit = Math.min(r.width, r.height) / 2;
+    // A finger on the hole turns it. Anywhere else it scrolls the page.
+    grip.style.width = Math.min(r.width, pose.unit * 2.1) + "px";
+    grip.style.height = pose.unit * 1.2 + "px";
     orbits?.measure();
   }
   const inView = () => canvas.getBoundingClientRect().bottom > 0;
@@ -434,6 +438,7 @@
   }
   pad.addEventListener("pointerdown", event => {
     if (!ready || lost || drag || !event.isPrimary || event.button !== 0) return;
+    if (event.pointerType === "touch" && event.target !== grip) return;
     if (event.pointerType === "mouse") event.preventDefault();
     pad.classList.add("by-pointer");
     pad.focus({preventScroll: true});

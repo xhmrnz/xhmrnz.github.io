@@ -66,8 +66,12 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 #cosmos { position: absolute; top: 0; left: 0; z-index: -1; width: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
 .cosmos-ready #cosmos { opacity: 1; }
 #orbit-pad { position: absolute; inset: 0; outline: none; }
-/* Sideways swipes turn the black hole; up and down still scrolls the page. */
-.cosmos-ready #orbit-pad { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* On the hole itself every touch turns it; around it, every touch scrolls the page. */
+.orbit-grip { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
+.cosmos-ready .orbit-grip { touch-action: none; }
+.with-touch { display: none; }
+@media (hover: none) { .with-touch { display: inline; } .with-mouse { display: none; } }
+.cosmos-ready #orbit-pad { cursor: grab; user-select: none; -webkit-user-select: none; }
 #orbit-pad.is-dragging { cursor: grabbing; }
 .space-visual:has(#orbit-pad:focus-visible:not(.by-pointer)) { outline: 1px solid #777; outline-offset: 3px; border-radius: 3px; }
 .visual-caption { pointer-events: none; }
