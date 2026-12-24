@@ -83,7 +83,22 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 .motion-control:hover, .orbit-reset:hover { color: #fff; }
 .orbit-reset > span { font-size: 18px; }
 .motion-icon { width: 12px; text-align: center; }
-.science { padding-block: 94px; border-top: 1px solid var(--line); }
+.science { padding-top: 94px; border-top: 1px solid var(--line); }
+.science-more { border-top: 1px solid var(--line); }
+.science-more > summary { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; min-height: 76px; padding-block: 20px; cursor: pointer; list-style: none; }
+.science-more > summary::-webkit-details-marker { display: none; }
+.science-more > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.science-hints { display: flex; flex-wrap: wrap; gap: 6px 34px; font-family: var(--serif); font-size: 21px; line-height: 1.3; color: #c3c1bb; }
+.science-toggle { display: flex; align-items: center; gap: 14px; flex: none; font-size: 14px; color: var(--muted); transition: color .2s; }
+.science-more > summary:hover .science-toggle { color: var(--ink); }
+.science-toggle i { width: 7px; height: 7px; margin-right: 3px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .3s; }
+.science-more[open] .science-toggle i { transform: translateY(2px) rotate(225deg); }
+.science-more[open] .when-closed, .science-more:not([open]) .when-open { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .science-more { interpolate-size: allow-keywords; }
+  .science-more::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s ease, opacity .45s ease, content-visibility .45s allow-discrete; }
+  .science-more[open]::details-content { height: auto; opacity: 1; }
+}
 .object-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding-block: 26px; border-block: 1px solid var(--line); }
 .object-facts dt, .object-equations h3 { color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: .3px; margin: 0 0 8px; }
 .object-facts dd { margin: 0; font-size: clamp(17px, 1.8vw, 23px); line-height: 1.4; letter-spacing: -.4px; }
@@ -92,7 +107,7 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 .object-equations h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
 .object-equations p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 8px 0 0; }
 .object-equations .object-formula { color: #d9d7d0; font-family: Georgia, serif; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.8; margin: 0; }
-.object-sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px 48px; padding-top: 18px; font-size: 11px; line-height: 1.8; color: var(--muted); }
+.object-sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px 48px; padding-block: 18px 52px; font-size: 11px; line-height: 1.8; color: var(--muted); }
 .object-sources p { margin: 0; max-width: 720px; }
 .object-sources a { text-decoration: underline; text-underline-offset: 3px; }
 .about-section, .explore-section { padding-block: 94px; }
@@ -191,7 +206,7 @@ h3 { font-size: 29px; font-weight: 450; letter-spacing: -.8px; margin: 0 0 10px;
   .work-stage { max-width: 640px; }
 }
 @media (max-width: 800px) {
-  .science { padding-block: 65px; }
+  .science { padding-top: 65px; }
   .more-links { grid-template-columns: 1fr; }
   .page-shell { width: calc(100% - 48px); }
   .site-header { height: 88px; }
@@ -265,8 +280,11 @@ h3 { font-size: 29px; font-weight: 450; letter-spacing: -.8px; margin: 0 0 10px;
   .connect-words { gap: 20px; }
 }
 @media (max-width: 560px) {
-  .science { padding-block: 52px; }
+  .science { padding-top: 52px; }
   .object-facts { grid-template-columns: 1fr; gap: 17px; }
+  .science-more > summary { flex-direction: column; align-items: stretch; }
+  .science-hints { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 8px 24px; font-size: 20px; }
+  .science-toggle { justify-content: space-between; min-height: 32px; }
   .object-equations { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 360px) {
