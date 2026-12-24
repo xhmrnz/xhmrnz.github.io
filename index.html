@@ -23,7 +23,7 @@
   <title>Ham — Software engineer, endlessly curious.</title>
   <link rel="icon" href="assets/img/favicon-ham.png?v=1" type="image/png" />
   <link rel="apple-touch-icon" href="assets/img/favicon-ham.png?v=1" />
-  <link rel="stylesheet" href="assets/css/main.css?v=3.0" />
+  <link rel="stylesheet" href="assets/css/main.css?v=3.1" />
   <script defer src="assets/vendor/three.min.js"></script>
   <script defer src="assets/js/lens.js?v=2.0"></script>
   <script defer src="assets/js/orbits.js?v=3.0"></script>
@@ -74,24 +74,16 @@
       <section class="science" id="science" aria-labelledby="science-heading">
         <div class="section-index">INSIDE THE SIMULATION</div>
         <div class="section-heading"><h2 id="science-heading" class="lines"><span class="line"><span>Gravity shapes it.</span></span> <span class="line"><span><em>Light gives it away.</em></span></span></h2><p>How a black hole forms, and the<br />equations behind the one above.</p></div>
-        <ol class="laws">
-          <li><h3>Collapse</h3>
-            <p class="law" role="math" aria-label="M of about 20 solar masses or more">M ≳ 20 M<sub>☉</sub></p>
-            <p>When a star of about 20 Suns or more runs out of fuel, its core falls in on itself and becomes a black hole. How giants like Sagittarius A* began is still an open question.</p></li>
-          <li><h3>Horizon</h3>
-            <p class="law" role="math" aria-label="Schwarzschild radius equals two G M divided by c squared">R<sub>s</sub> = <span class="fraction"><span>2GM</span><span>c<sup>2</sup></span></span></p>
-            <p>The point of no return. Inside this radius nothing gets out, not even light. The dark shadow you see is larger, because light passing close by is captured too.</p></li>
-          <li><h3>Bent light</h3>
-            <p class="law" role="math" aria-label="Second derivative of u with respect to phi, plus u, equals three G M u squared divided by c squared"><span class="fraction"><span>d<sup>2</sup>u</span><span>dφ<sup>2</sup></span></span> + u = <span class="fraction"><span>3GMu<sup>2</sup></span><span>c<sup>2</sup></span></span></p>
-            <p>Light follows curved paths near the hole. The arc above it is the far side of the disk, bent into view. The simulation solves this equation to draw it.</p></li>
-          <li><h3>Glow</h3>
-            <p class="law" role="math" aria-label="I equals g to the fourth power times I zero">I = g<sup>4</sup> I<sub>0</sub></p>
-            <p>Gas circles the hole at a good part of the speed of light. The side moving toward us looks brighter, the side moving away looks dimmer.</p></li>
-        </ol>
+        <div class="object-equations">
+          <div><h3>01 / Collapse</h3><p class="object-formula" aria-label="M of about 20 solar masses or more">M ≳ 20 M<sub>☉</sub></p><p>A star this heavy runs out of fuel and its core collapses into a black hole. How giants like Sagittarius A* began is still an open question.</p></div>
+          <div><h3>02 / Horizon size</h3><p class="object-formula" aria-label="Schwarzschild radius equals two G M divided by c squared">R<sub>s</sub> = 2GM / c<sup>2</sup></p><p>Diameter = 2R<sub>s</sub>. The visible, lensed shadow is larger than the horizon.</p></div>
+          <div><h3>03 / Light paths</h3><p class="object-formula" aria-label="Second derivative of u with respect to phi, plus u, equals three G M u squared divided by c squared">d<sup>2</sup>u/dφ<sup>2</sup> + u = 3GMu<sup>2</sup>/c<sup>2</sup></p><p>Schwarzschild light-ray equation: tracing these paths produces the gravitational lensing.</p></div>
+          <div><h3>04 / Brightness</h3><p class="object-formula" aria-label="I equals g to the fourth power times I zero">I = g<sup>4</sup>I<sub>0</sub></p><p>Gas moving toward us looks brighter, gas moving away looks dimmer.</p></div>
+        </div>
         <dl class="object-facts">
-          <div><dt>Mass of Sagittarius A*</dt><dd>≈4.3 million Suns</dd></div>
-          <div><dt>Horizon diameter</dt><dd>≈25.4 million km</dd></div>
-          <div><dt>Distance</dt><dd>≈27,000 light-years</dd></div>
+          <div><dt>Horizon diameter</dt><dd>≈25.4 million km<small>Calculated for a non-rotating model</small></dd></div>
+          <div><dt>Mass</dt><dd>≈4.3 million Suns<small>≈8.55 × 10<sup>36</sup> kg</small></dd></div>
+          <div><dt>Location</dt><dd>Milky Way center<small>In Sagittarius · ≈27,000 light-years away</small></dd></div>
         </dl>
         <div class="object-sources"><p>M: mass · M<sub>☉</sub>: mass of the Sun · G: gravitational constant · c: speed of light · u = 1/r · φ: orbital angle · g: frequency shift of the light · I<sub>0</sub>, I: light emitted and received.<br />Idealized, non-rotating model. Colours and gas texture are illustrative.</p>
         <p>Sources: <a href="https://science.nasa.gov/universe/black-holes/types/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://www.eso.org/public/news/eso2119/" target="_blank" rel="noopener noreferrer">ESO</a> · <a href="https://www.jpl.nasa.gov/edu/resources/teachable-moment/telescopes-get-extraordinary-view-of-milky-ways-black-hole/" target="_blank" rel="noopener noreferrer">NASA/JPL</a> · <a href="https://doi.org/10.1155/2018/7093592" target="_blank" rel="noopener noreferrer">Equations</a></p></div>

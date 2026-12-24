@@ -84,19 +84,15 @@ h1 em { font-size: 1.17em; letter-spacing: -5px; }
 .orbit-reset > span { font-size: 18px; }
 .motion-icon { width: 12px; text-align: center; }
 .science { padding-block: 94px; border-top: 1px solid var(--line); }
-.laws { list-style: none; margin: 0; padding: 0; }
-.laws li { display: grid; grid-template-columns: minmax(130px, .5fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; padding-block: 38px; border-top: 1px solid var(--line); }
-.laws h3 { margin: 0; font-size: 17px; letter-spacing: -.2px; }
-.laws p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--muted); }
-.laws .law { font-family: var(--serif); font-size: clamp(38px, 4.4vw, 62px); line-height: 1.1; color: var(--ink); white-space: nowrap; }
-.law sub, .law sup { font-size: .5em; line-height: 0; }
-.fraction { display: inline-grid; justify-items: center; vertical-align: middle; font-size: .72em; }
-.fraction > span { padding: 0 .16em .12em; }
-.fraction > span:last-child { justify-self: stretch; text-align: center; border-top: 1px solid #8a8984; padding-block: .16em 0; }
-.object-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px; margin: 0; padding-block: 34px; border-block: 1px solid var(--line); }
-.object-facts dt { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
-.object-facts dd { margin: 0; font-size: clamp(20px, 2vw, 26px); letter-spacing: -.6px; }
-.object-sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px 48px; padding-top: 24px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+.object-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding-block: 26px; border-block: 1px solid var(--line); }
+.object-facts dt, .object-equations h3 { color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: .3px; margin: 0 0 8px; }
+.object-facts dd { margin: 0; font-size: clamp(17px, 1.8vw, 23px); line-height: 1.4; letter-spacing: -.4px; }
+.object-facts small { display: block; color: var(--muted); font-size: 12px; line-height: 1.7; letter-spacing: 0; margin-top: 5px; }
+.object-equations { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; border-top: 1px solid var(--line); padding-block: 28px 30px; }
+.object-equations h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.object-equations p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 8px 0 0; }
+.object-equations .object-formula { color: #d9d7d0; font-family: Georgia, serif; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.8; margin: 0; }
+.object-sources { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px 48px; padding-top: 18px; font-size: 11px; line-height: 1.8; color: var(--muted); }
 .object-sources p { margin: 0; max-width: 720px; }
 .object-sources a { text-decoration: underline; text-underline-offset: 3px; }
 .about-section, .explore-section { padding-block: 94px; }
@@ -196,8 +192,6 @@ h3 { font-size: 29px; font-weight: 450; letter-spacing: -.8px; margin: 0 0 10px;
 }
 @media (max-width: 800px) {
   .science { padding-block: 65px; }
-  .laws li { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
-  .laws .law { font-size: 44px; }
   .more-links { grid-template-columns: 1fr; }
   .page-shell { width: calc(100% - 48px); }
   .site-header { height: 88px; }
@@ -272,7 +266,8 @@ h3 { font-size: 29px; font-weight: 450; letter-spacing: -.8px; margin: 0 0 10px;
 }
 @media (max-width: 560px) {
   .science { padding-block: 52px; }
-  .object-facts { grid-template-columns: 1fr; gap: 20px; }
+  .object-facts { grid-template-columns: 1fr; gap: 17px; }
+  .object-equations { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 360px) {
   nav { gap: 12px; }
