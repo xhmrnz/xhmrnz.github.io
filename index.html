@@ -23,21 +23,16 @@
   <title>Ham — Software engineer, endlessly curious.</title>
   <link rel="icon" href="assets/img/favicon-ham.png?v=1" type="image/png" />
   <link rel="apple-touch-icon" href="assets/img/favicon-ham.png?v=1" />
-  <link rel="stylesheet" href="assets/css/main.css?v=2.5" />
+  <link rel="stylesheet" href="assets/css/main.css?v=3.0" />
   <script defer src="assets/vendor/three.min.js"></script>
-  <script defer src="assets/js/gravity.js?v=2.0"></script>
   <script defer src="assets/js/lens.js?v=2.0"></script>
-  <script defer src="assets/js/blocks.js?v=2.4"></script>
-  <script defer src="assets/js/cubes.js?v=2.4"></script>
-  <script defer src="assets/js/ring.js?v=2.5"></script>
-  <script defer src="assets/js/orbits.js?v=2.6"></script>
-  <script defer src="assets/js/cosmos.js?v=2.3"></script>
-  <script defer src="assets/js/motion.js?v=2.1"></script>
+  <script defer src="assets/js/orbits.js?v=3.0"></script>
+  <script defer src="assets/js/cosmos.js?v=3.0"></script>
+  <script defer src="assets/js/motion.js?v=3.0"></script>
   <script defer src="assets/js/main.js"></script>
 </head>
 <body>
   <canvas id="cosmos" aria-hidden="true"></canvas>
-  <div class="depart" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-shell">
     <header class="site-header">
@@ -53,20 +48,22 @@
           <h1 id="hero-heading">Hi, you can<br />call me <em>ham.</em></h1>
           <p class="hero-description">A curious mind. A practical builder.<br />Turning complex problems into simple,<br class="desktop-break" /> useful software.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://projects.xhmrnz.me/" data-orbit-link>Explore projects
-              <svg class="orbit-icon" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle class="orbit-path" cx="13" cy="13" r="10" /><circle class="orbit-core" cx="13" cy="13" r="3.4" /><g class="orbit-body"><path d="M13 3a10 10 0 0 0 -8.7 5" /><circle cx="13" cy="3" r="2.3" /></g></svg></a>
+            <a class="button button-primary" href="https://projects.xhmrnz.me/" data-orbit-link>Explore projects <span aria-hidden="true">↗</span></a>
             <a class="text-link" href="#about">About me <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="hero-note"><span class="note-line" aria-hidden="true"></span> <span class="note-words"><span>Built on curiosity. Refined through experience.</span><span class="note-orbit" aria-hidden="true"><span data-orbit-count>29</span> repositories in orbit. Pingcardia is the closest.</span></span></div>
+          <div class="hero-note"><span class="note-line" aria-hidden="true"></span> <span class="note-words"><span>Built on curiosity. Refined through experience.</span><span class="note-orbit" aria-hidden="true"><span data-orbit-count>30</span> repositories in orbit. Pingcardia is the closest.</span></span></div>
         </div>
         <div class="space-visual" role="group" aria-label="Interactive black hole inspired by Sagittarius A*, a supermassive black hole">
           <span class="space-notice" hidden>Live animation needs WebGL enabled in your browser.</span>
           <noscript><span class="space-notice">Enable JavaScript to see the live animation.</span></noscript>
           <div id="orbit-pad" tabindex="-1" role="group" aria-label="Black hole orbit control" aria-describedby="orbit-help"></div>
-          <div class="visual-topline" aria-hidden="true"><span>FIG. 001</span><span class="object-label"><span>SAGITTARIUS A*</span><span class="object-class">SUPERMASSIVE BLACK HOLE</span></span></div>
-          <div class="visual-cross cross-top" aria-hidden="true">+</div>
-          <div class="visual-cross cross-bottom" aria-hidden="true">+</div>
           <div class="visual-caption" id="orbit-help"><span class="tiny-dot" aria-hidden="true"></span> Drag to orbit · Arrow keys to rotate<span class="sr-only">. Press Home to reset the view. On touchscreens, swipe sideways to rotate and up or down to move the page.</span></div>
+        </div>
+        <div class="exhibit">
+          <p class="exhibit-title">Sagittarius A*</p>
+          <p>Black hole simulation, 2026</p>
+          <p>Designed and coded by ham</p>
+          <p>JavaScript, WebGL</p>
         </div>
         <div class="orbit-tag" aria-hidden="true"><b>Pingcardia</b> Rust</div>
         <div class="space-controls">
@@ -74,60 +71,46 @@
           <button class="motion-control" type="button" aria-pressed="false" aria-label="Pause animation" hidden><span class="motion-icon" aria-hidden="true">Ⅱ</span><span class="motion-label">Pause motion</span></button>
         </div>
       </section>
-      <details class="object-brief">
-        <summary><span>SAGITTARIUS A*</span><span class="object-brief-toggle">OBJECT BRIEF <span class="object-brief-chevron" aria-hidden="true"></span></span></summary>
-        <div class="object-brief-content">
+      <section class="science" id="science" aria-labelledby="science-heading">
+        <div class="section-index">INSIDE THE SIMULATION</div>
+        <div class="section-heading"><h2 id="science-heading" class="lines"><span class="line"><span>Gravity shapes it.</span></span> <span class="line"><span><em>Light gives it away.</em></span></span></h2><p>How a black hole forms, and the<br />equations behind the one above.</p></div>
+        <ol class="laws">
+          <li><h3>Collapse</h3>
+            <p class="law" role="math" aria-label="M of about 20 solar masses or more">M ≳ 20 M<sub>☉</sub></p>
+            <p>When a star of about 20 Suns or more runs out of fuel, its core falls in on itself and becomes a black hole. How giants like Sagittarius A* began is still an open question.</p></li>
+          <li><h3>Horizon</h3>
+            <p class="law" role="math" aria-label="Schwarzschild radius equals two G M divided by c squared">R<sub>s</sub> = <span class="fraction"><span>2GM</span><span>c<sup>2</sup></span></span></p>
+            <p>The point of no return. Inside this radius nothing gets out, not even light. The dark shadow you see is larger, because light passing close by is captured too.</p></li>
+          <li><h3>Bent light</h3>
+            <p class="law" role="math" aria-label="Second derivative of u with respect to phi, plus u, equals three G M u squared divided by c squared"><span class="fraction"><span>d<sup>2</sup>u</span><span>dφ<sup>2</sup></span></span> + u = <span class="fraction"><span>3GMu<sup>2</sup></span><span>c<sup>2</sup></span></span></p>
+            <p>Light follows curved paths near the hole. The arc above it is the far side of the disk, bent into view. The simulation solves this equation to draw it.</p></li>
+          <li><h3>Glow</h3>
+            <p class="law" role="math" aria-label="I equals g to the fourth power times I zero">I = g<sup>4</sup> I<sub>0</sub></p>
+            <p>Gas circles the hole at a good part of the speed of light. The side moving toward us looks brighter, the side moving away looks dimmer.</p></li>
+        </ol>
         <dl class="object-facts">
-          <div><dt>Horizon diameter</dt><dd>≈25.4 million km<small>Calculated for a non-rotating model</small></dd></div>
-          <div><dt>Mass</dt><dd>≈4.3 million Suns<small>≈8.55 × 10<sup>36</sup> kg</small></dd></div>
-          <div><dt>Location</dt><dd>Milky Way center<small>In Sagittarius · ≈27,000 light-years away</small></dd></div>
+          <div><dt>Mass of Sagittarius A*</dt><dd>≈4.3 million Suns</dd></div>
+          <div><dt>Horizon diameter</dt><dd>≈25.4 million km</dd></div>
+          <div><dt>Distance</dt><dd>≈27,000 light-years</dd></div>
         </dl>
-        <div class="object-equations">
-          <div><h3>01 / Horizon size</h3><p class="object-formula" aria-label="Schwarzschild radius equals two G M divided by c squared">R<sub>s</sub> = 2GM / c<sup>2</sup></p><p>Diameter = 2R<sub>s</sub>. The visible, lensed shadow is larger than the horizon.</p></div>
-          <div><h3>02 / Light paths</h3><p class="object-formula" aria-label="Second derivative of u with respect to phi, plus u, equals three G M u squared divided by c squared">d<sup>2</sup>u/dφ<sup>2</sup> + u = 3GMu<sup>2</sup>/c<sup>2</sup></p><p>Schwarzschild light-ray equation: tracing these paths produces the gravitational lensing.</p></div>
-        </div>
-        <p class="object-legend">G: gravitational constant · M: mass · c: speed of light · u = 1/r · φ: orbital angle.</p>
-        <div class="object-sources"><span>Idealized model inspired by the real object.</span><span>Sources: <a href="https://www.eso.org/public/news/eso2119/" target="_blank" rel="noopener noreferrer">ESO</a> · <a href="https://www.jpl.nasa.gov/edu/resources/teachable-moment/telescopes-get-extraordinary-view-of-milky-ways-black-hole/" target="_blank" rel="noopener noreferrer">NASA/JPL</a> · <a href="https://doi.org/10.1155/2018/7093592" target="_blank" rel="noopener noreferrer">Equations ↗</a></span></div>
-        </div>
-      </details>
-      <div class="simulation-panel" hidden>
-        <div class="simulation-heading"><span>WHAT IF SOMETHING PASSES BY?</span><span class="simulation-key"><i aria-hidden="true"></i> Follow the particle marker</span></div>
-        <div class="simulation-controls">
-          <label for="trajectory">Trajectory</label>
-          <select id="trajectory"><option value="flyby">Flyby — unbound approach</option><option value="orbit">Orbit — stable, at 6 Rₛ</option><option value="plunge">Infall — low angular momentum</option></select>
-          <button class="launch-object" type="button">Launch particle <span aria-hidden="true">↗</span></button>
-          <button class="clear-object" type="button">Clear</button>
-        </div>
-        <p class="simulation-status" role="status">Choose a trajectory, then launch. You can drag the view while it moves.</p>
-        <p class="simulation-readout" aria-live="off"></p>
-        <p class="simulation-note">Non-rotating black hole · Relativistic test-particle motion · Distant-observer clock</p>
-        <details class="physics-details">
-          <summary>What this simulation represents</summary>
-          <p>Inspired by Sagittarius A*, the supermassive black hole at the center of the Milky Way, with a mass of about four million Suns. This is an idealized non-rotating model, not a reconstruction of its observed appearance. The simulation uses dimensionless horizon units; its playback is not calibrated to Sagittarius A*.</p>
-          <p>Distances are in horizon radii (Rₛ); local speed is a fraction of light speed (c). The horizon is at 1 Rₛ, the photon sphere at 1.5 Rₛ, and the innermost stable circular orbit at 3 Rₛ. Playback advances 12 Rₛ/c per second.</p>
-          <p>The marker represents a particle with negligible size and mass; its visible size is exaggerated. Its orbit follows the Schwarzschild geodesic equations. It fades near the horizon in distant-observer time, while the falling particle would cross in finite proper time.</p>
-          <p>This is a numerical snapshot visualization. Photon travel-time delays, black-hole spin, gas drag, tidal disruption of extended bodies, and full fluid dynamics are not modeled. Orange gas colors and turbulence are illustrative.</p>
-          <a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noopener noreferrer">Black hole anatomy — NASA ↗</a>
-          <br /><a href="https://science.nasa.gov/universe/black-holes/types/" target="_blank" rel="noopener noreferrer">Sagittarius A* and black hole types — NASA ↗</a>
-        </details>
-      </div>
-      <div class="chapter-bar" aria-hidden="true"><span>CURIOUS MIND. ENGINEER AT HEART.</span><span>SCROLL TO DISCOVER <span class="down-arrow">↓</span></span></div>
+        <div class="object-sources"><p>M: mass · M<sub>☉</sub>: mass of the Sun · G: gravitational constant · c: speed of light · u = 1/r · φ: orbital angle · g: frequency shift of the light · I<sub>0</sub>, I: light emitted and received.<br />Idealized, non-rotating model. Colours and gas texture are illustrative.</p>
+        <p>Sources: <a href="https://science.nasa.gov/universe/black-holes/types/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://www.eso.org/public/news/eso2119/" target="_blank" rel="noopener noreferrer">ESO</a> · <a href="https://www.jpl.nasa.gov/edu/resources/teachable-moment/telescopes-get-extraordinary-view-of-milky-ways-black-hole/" target="_blank" rel="noopener noreferrer">NASA/JPL</a> · <a href="https://doi.org/10.1155/2018/7093592" target="_blank" rel="noopener noreferrer">Equations</a></p></div>
+      </section>
       <section class="about-section" id="about" aria-labelledby="about-heading">
         <div class="section-index"><span class="section-number">01 /</span> A LITTLE CONTEXT</div>
         <div class="about-layout">
           <div class="portrait-block">
-            <div class="portrait-frame"><img src="assets/img/ilham.webp" alt="Ham" width="717" height="960" loading="lazy" decoding="async" data-drift="-0.07" /><span class="portrait-tag">THE HUMAN BEHIND THE CODE</span></div>
+            <div class="portrait-frame"><img src="assets/img/ilham.webp" alt="Ham" width="717" height="960" loading="lazy" decoding="async" /><span class="portrait-tag">THE HUMAN BEHIND THE CODE</span></div>
             <div class="portrait-label"><span>ham</span><span>The person behind xhmrnz.</span></div>
           </div>
           <div class="about-copy">
             <h2 id="about-heading" class="lines"><span class="line"><span>Curiosity started it.</span></span> <span class="line"><span><em>Craft keeps it going.</em></span></span></h2>
             <p>I’ve been taking computers apart—mostly in my head—since junior school. That curiosity about code, algorithms, and how systems work became a career in software engineering.</p>
             <p>More than five years in, I’m still drawn to the same thing: untangling stubborn problems and turning rough ideas into dependable tools. Usually with a laptop, too many browser tabs, and one more “what if?”</p>
-            <div class="about-details" data-drift="0.03"><div><strong>5+ <span>years</span></strong><span>Building useful software</span></div><div><strong>Always <em>learning.</em></strong><span>There’s more to figure out</span></div></div>
+            <div class="about-details"><div><strong>5+ <span>years</span></strong><span>Building useful software</span></div><div><strong>Always <em>learning.</em></strong><span>There’s more to figure out</span></div></div>
             <div class="about-repos">
-              <a class="button button-primary" href="https://projects.xhmrnz.me/repositories.html" data-map-link><span class="cubes-label"><span data-cubes-text>Browse repositories</span>
-                <svg class="cubes-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 8h4v4H2zM2 14h4v4H2zM8 14h4v4H8zM8 8h4v4H8zM2 2h4v4H2zM14 14h4v4h-4z" /><path class="cubes-loose" d="M8.6 1.6h4v4h-4zM14.4 7.4h4v4h-4zM15.6 1h3v3h-3z" /></svg></span></a>
-              <span class="note-words"><span><span data-orbit-count>29</span> public repositories</span><span class="note-orbit note-languages" data-orbit-languages aria-hidden="true"></span></span>
+              <a class="button button-primary" href="https://projects.xhmrnz.me/repositories.html">Browse repositories <span aria-hidden="true">↗</span></a>
+              <div class="repos-note"><span><span data-orbit-count>30</span> public repositories</span><span class="note-languages" data-orbit-languages></span></div>
             </div>
           </div>
         </div>
@@ -148,10 +131,8 @@
             </div>
           </div>
           <div class="work-stage">
-            <canvas class="work-pulse" aria-hidden="true"></canvas>
             <a class="work-screen" href="https://github.com/xhmrnz/pingcardia" aria-label="Pingcardia on GitHub" tabindex="-1">
               <img src="assets/img/pingcardia.webp" alt="Pingcardia pointing at the internet provider as the source of packet loss, with latency, route, and traffic charts" width="1280" height="860" loading="lazy" decoding="async" />
-              <span class="work-glare" aria-hidden="true"></span>
             </a>
           </div>
         </article>

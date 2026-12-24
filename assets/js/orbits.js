@@ -1,9 +1,6 @@
 /* Every public repository, in orbit behind the black hole: the same order,
- * colours and sizes as projects.xhmrnz.me/repositories.html. The hero button
- * lights them up, and sends them into the hole on the way to the projects,
- * together with the blocks it is built from (ring.js).
- * The repositories button is built from cubes (cubes.js). They fly off to form
- * the map that the repositories page opens with.
+ * colours and sizes as projects.xhmrnz.me/repositories.html. Pointing at the hero
+ * button lights them up.
  * Drawn inside the scene of cosmos.js, underneath the hole itself.
  */
 window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
@@ -26,21 +23,19 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     look: {value: vectors()},   // colour, radius in units
     center: {value: new THREE.Vector2()}, unit: {value: 1}, reach: {value: 1},
     view: {value: new THREE.Vector2()}, quiet: {value: new THREE.Vector4()}, bottom: {value: 0},
-    glow: {value: 0}, fall: {value: 0}, fade: {value: 0}, count: {value: 1}, ratio: {value: 1}
+    glow: {value: 0}, fade: {value: 0}, ratio: {value: 1}
   });
-  const shared = uniforms(), chart = uniforms();
+  const shared = uniforms();
   const common = `
     uniform vec4 path[${MAX}], look[${MAX}];
     uniform vec2 center, view;       // view: yaw, elevation
-    uniform float unit, reach, bottom, glow, fall, fade, count, ratio;
+    uniform float unit, reach, bottom, glow, fade, ratio;
     uniform vec4 quiet;              // where the words are: centre, half size
-    float fallOf(float i) { return clamp(fall * 1.45 - i / count * 0.45, 0.0, 1.0); }
     // Page position and nearness of a point on orbit i.
-    vec3 seen(vec4 o, float angle, vec2 stray, float t) {
-      float r = (o.x + stray.x) * (1.0 - t * t);
-      angle += t * t * 2.6;
+    vec3 seen(vec4 o, float angle, vec2 stray) {
+      float r = o.x + stray.x;
       vec3 p = vec3(cos(angle), sin(angle - o.w) * o.z, sin(angle)) * r;
-      p.y += stray.y * (1.0 - t);
+      p.y += stray.y;
       vec3 toward = vec3(sin(view.x) * cos(view.y), sin(view.y), cos(view.x) * cos(view.y));
       vec3 right = vec3(cos(view.x), 0.0, -sin(view.x));
       vec3 up = cross(right, -toward);
@@ -50,15 +45,15 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
                ${Math.sin(ROLL).toFixed(6)} * s.x + ${Math.cos(ROLL).toFixed(6)} * s.y);
       vec2 away = vec2(s.x, -s.y) * unit;
       // Bent around the hole like the stars, so nothing shows inside the shadow.
-      float gap = max(length(away), 0.5), bend = reach * (1.0 - t);
-      return vec3(center + away / gap * 0.5 * (gap + sqrt(gap * gap + 4.0 * bend * bend)), near);
+      float gap = max(length(away), 0.5);
+      return vec3(center + away / gap * 0.5 * (gap + sqrt(gap * gap + 4.0 * reach * reach)), near);
     }
-    float levelAt(vec2 page, float t) {
+    float levelAt(vec2 page) {
       vec2 out_ = max(abs(page - quiet.xy) - quiet.zw, 0.0);
       float words = 1.0 - smoothstep(0.0, 130.0, length(out_));
       return fade * mix(1.0, mix(0.2, 0.42, glow), words)
         * (1.0 - smoothstep(bottom - 110.0, bottom + 10.0, page.y))
-        * smoothstep(-20.0, 120.0, page.y) * (1.0 - smoothstep(0.7, 1.0, t));
+        * smoothstep(-20.0, 120.0, page.y);
     }
   `;
   const material = (vertexShader, fragmentShader, destination) => values => new THREE.ShaderMaterial({
@@ -90,13 +85,12 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     varying vec3 vLight;
     void main() {
       int i = int(position.x + 0.5);
-      float t = fallOf(position.x + position.y * 0.6);
       vec4 o = path[i];
-      vec3 at = seen(o, o.y - position.y, stray, t);
+      vec3 at = seen(o, o.y - position.y, stray);
       float trail = exp(-position.y * 1.9);
       vec3 tint = mix(vec3(0.62, 0.58, 0.53), look[i].rgb, clamp(trail * 1.5 + glow * 0.5, 0.0, 1.0));
       float light = mix(0.27, 0.42, glow) + trail * mix(0.62, 1.15, glow);
-      vLight = tint * light * (0.35 + 0.9 * position.z) * levelAt(at.xy, t);
+      vLight = tint * light * (0.35 + 0.9 * position.z) * levelAt(at.xy);
       gl_Position = projectionMatrix * vec4(at.xy, 0.0, 1.0);
       gl_PointSize = max((1.1 + position.z * 1.1) * at.z * ratio * 1.35, 1.5);
     }
@@ -117,11 +111,10 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     varying float vGlow;
     void main() {
       int i = int(position.x + 0.5);
-      float t = fallOf(position.x);
       vec4 o = path[i];
-      vec3 at = seen(o, o.y, vec2(0.0), t);
-      float radius = look[i].w * unit * at.z * (1.0 + glow * 0.18) * (1.0 - 0.6 * t);
-      vLook = vec4(look[i].rgb, levelAt(at.xy, t));
+      vec3 at = seen(o, o.y, vec2(0.0));
+      float radius = look[i].w * unit * at.z * (1.0 + glow * 0.18);
+      vLook = vec4(look[i].rgb, levelAt(at.xy));
       vec2 lamp = normalize(center - at.xy + 0.001);
       vLamp = vec3(lamp, 1.2 / max(radius * ratio, 1.0));
       vGlow = glow;
@@ -148,10 +141,6 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       gl_FragColor = vec4(color, disc) * vLook.a;
     }
   `, THREE.OneMinusSrcAlphaFactor);
-  // The map shares the points and draws fewer of them.
-  const fewGeometry = new THREE.BufferGeometry();
-  ["position", "stray"].forEach(name => fewGeometry.setAttribute(name, dustGeometry.attributes[name]));
-  fewGeometry.setDrawRange(0, 5000);
   const layer = (geometry, look, order) => {
     const points = new THREE.Points(geometry, look);
     points.frustumCulled = false;
@@ -160,7 +149,6 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     return points;
   };
   const dust = layer(dustGeometry, dustLook(shared), 1.1), bodies = layer(bodyGeometry, bodyLook(shared), 1.2);
-  const chartDust = layer(fewGeometry, dustLook(chart), 1.3), chartBodies = layer(bodyGeometry, bodyLook(chart), 1.4);
 
   /* ---------- the repositories ---------- */
   let planets = [], arrived = false;
@@ -171,9 +159,7 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     planets.forEach((planet, i) => {
       const color = new THREE.Color(COLORS[list[i][0]] || "#b5b0a6");
       shared.look.value[i].set(color.r, color.g, color.b, planet.radius);
-      chart.look.value[i].copy(shared.look.value[i]);
     });
-    shared.count.value = chart.count.value = planets.length;
     tally(list);
     bodyGeometry.setDrawRange(0, planets.length);
     scatter(planets.length);
@@ -229,71 +215,18 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     heroBottom = hero.getBoundingClientRect().bottom + scrollY;
   }
 
-  /* ---------- buttons ---------- */
+  /* ---------- the hero button ---------- */
   const tag = document.querySelector(".orbit-tag");
-  let paused = false;
-  function gate(element, {stage, wait, state, ready}) {
-    const gateway = {element, hover: false, preview: false, leaving: 0, get lit() { return this.hover || this.preview; }};
-    if (!element) return gateway;
-    const spinner = element.querySelector(".orbit-icon")?.getAnimations?.({subtree: true}) || [];
-    const lightUp = on => {
-      gateway.hover = on;
-      spinner.forEach(animation => animation.updatePlaybackRate(on ? 3.5 : 1));
-      stage.classList.toggle("is-calling", on);
-      wake();
-    };
-    element.addEventListener("pointerenter", () => lightUp(true));
-    element.addEventListener("pointerleave", () => { if (!gateway.leaving) lightUp(false); });
-    element.addEventListener("pointercancel", () => lightUp(false));
-    element.addEventListener("focus", () => { if (element.matches(":focus-visible")) lightUp(true); });
-    element.addEventListener("blur", () => { if (!gateway.leaving) lightUp(false); });
-    element.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (still() || paused || !arrived || !ready()) return;
-      event.preventDefault();
-      if (gate.busy) return;
-      gate.busy = true;
-      lightUp(true);
-      gateway.leaving = performance.now();
-      document.documentElement.classList.add(state);
-      // A timer, not the animation, opens the page: a slow machine still gets there.
-      setTimeout(() => { location.href = element.href; }, wait);
-    });
-    // Coming back with the Back button may restore this page as it was left.
-    addEventListener("pageshow", event => {
-      if (!event.persisted) return;
-      gate.busy = false;
-      gateway.leaving = 0;
-      document.documentElement.classList.remove(state);
-      lightUp(false);
-    });
-    return gateway;
-  }
-  // Touchscreens have no hover: show once what a button leads to.
-  const touch = matchMedia("(hover: none)").matches;
-  const show = gateway => {
-    const calling = on => { gateway.preview = on; if (gateway === map) mapLink.parentElement.classList.toggle("is-calling", on || gateway.hover); wake(); };
-    calling(true);
-    setTimeout(calling, 2600, false);
-  };
-
-  const main = gate(link, {stage: hero, wait: 620, state: "is-departing", ready: () => shared.fade.value > 0.5});
-  if (touch && !still()) setTimeout(show, 2200, main);
-
-  const MAP = 950;   // milliseconds from the button to the full map
-  const mapLink = document.querySelector("[data-map-link]");
-  const map = gate(mapLink, {stage: mapLink?.parentElement, wait: MAP + 90, state: "is-mapping", ready: () => Boolean(cubes?.near)});
-  if (touch && mapLink && "IntersectionObserver" in window && !still()) {
-    const once = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      once.disconnect();
-      setTimeout(show, 500, map);
-    }, {rootMargin: "0px 0px -22% 0px"});
-    once.observe(mapLink);
-  }
+  let lit = false;
+  const lightUp = on => { lit = on; hero.classList.toggle("is-calling", on); wake(); };
+  link.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") lightUp(true); });
+  link.addEventListener("pointerleave", () => lightUp(false));
+  link.addEventListener("focus", () => { if (link.matches(":focus-visible")) lightUp(true); });
+  link.addEventListener("blur", () => lightUp(false));
+  // The Back button may restore this page as it was left.
+  addEventListener("pageshow", event => { if (event.persisted) lightUp(false); });
 
   /* ---------- every frame ---------- */
-  let speed = 1, shown = 0;
   // The same projection as in the shader, for the name beside Pingcardia.
   function locate(planet, orbit) {
     const {x: yaw, y: tilt} = shared.view.value, unit = shared.unit.value;
@@ -307,64 +240,20 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
     return {x: shared.center.value.x + ax * grow, y: shared.center.value.y + ay * grow, near};
   }
   const orbitOf = (i, end) => INNER + (end - INNER) * i / Math.max(1, planets.length - 1);
-  const smooth = t => t * t * t * (t * (6 * t - 15) + 10);
-  // How far the page has turned into the map, 0 to 1.
-  const progress = () => map.leaving ? smooth(Math.min(1, (performance.now() - map.leaving) / MAP)) : 0;
-
-  /* The map: every orbit in the place the repositories page shows it. */
-  function updateChart(width, height, ratio) {
-    const t = progress(), tall = width <= 800;
-    chartDust.visible = chartBodies.visible = t > 0.02;
-    chart.unit.value = width * (tall ? 0.165 : 0.115);
-    chart.center.value.set(width * (tall ? 0.5 : 0.7), height * (tall ? 0.3 : 0.495));
-    // The angle the repositories page looks from.
-    chart.view.value.set(0.35, 0.6);
-    chart.glow.value = 1;
-    chart.fade.value = Math.max(0, (t - 0.45) / 0.55);
-    chart.reach.value = 0;
-    chart.quiet.value.set(-1e5, -1e5, 0, 0);
-    chart.bottom.value = 1e5;
-    chart.ratio.value = ratio;
-    if (map.leaving) planets.forEach((planet, i) => {
-      chart.path.value[i].set(orbitOf(i, OUTER), planet.angle, planet.tilt, planet.node);
-    });
-  }
-  const cubes = mapLink && window.HamCubes ? window.HamCubes({THREE, button: mapLink, common, chart, still, wake}) : null;
-  const ring = window.HamRing ? window.HamRing({THREE, button: link, still}) : null;
   return {
-    parts: [dust, bodies, chartDust, chartBodies],
+    parts: [dust, bodies],
     measure,
-    /* Where the black hole flies while the map opens. The hole keeps its look. */
-    travel(width, height) {
-      const t = progress(), tall = width <= 800;
-      return t ? {t, x: width * (tall ? 0.5 : 0.7), y: height * (tall ? 0.3 : 0.495), unit: width * (tall ? 0.13 : 0.08), tilt: 0.6, light: 1} : null;
-    },
     get busy() {
-      return Boolean(main.leaving || map.leaving) || Math.abs(shared.fade.value - shown) > 0.005
-        || (shared.fade.value > 0.004 && Math.abs(shared.glow.value - (main.lit ? 1 : 0)) > 0.01)
-        || Boolean(cubes?.busy || ring?.busy);
+      return shared.fade.value > 0.004 && Math.abs(shared.glow.value - (lit ? 1 : 0)) > 0.01;
     },
-    update({delta, width, height, center, unit, yaw, elevation, scroll, ends, ratio, isPaused}) {
-      paused = isPaused;
+    update({delta, width, height, center, unit, yaw, elevation, ratio, isPaused}) {
       const quick = still();
       const ease = rate => quick ? 1 : 1 - Math.exp(-delta * rate);
-      const lit = main.lit ? 1 : 0;
-      speed += ((lit || map.leaving ? 4.5 : 1) - speed) * ease(3);
-      if (!isPaused && !quick) planets.forEach((planet, i) => { planet.angle += 0.085 * orbitOf(i, OUTER) ** -1.5 * speed * delta; });
-      updateChart(width, height, ratio);
-      cubes?.update({delta: isPaused ? 0 : delta, ease, width, height, lit: map.lit, leaving: map.leaving ? progress() : 0, count: planets.length, isPaused});
-      ring?.update({
-        delta: isPaused ? 0 : delta, ease, width, height, lit: main.lit, center, shadow: unit * shadow,
-        leaving: main.leaving ? Math.min(1, (performance.now() - main.leaving) / 580) : 0
-      });
-
-      const away = Math.min(1, Math.max(0, (scroll - ends) / (innerHeight * 0.4)));
-      shown = arrived ? 1 - away : 0;
-      shared.fade.value += (shown - shared.fade.value) * ease(shown < shared.fade.value ? 14 : 2.2);
+      if (!isPaused && !quick) planets.forEach((planet, i) => { planet.angle += 0.085 * orbitOf(i, OUTER) ** -1.5 * delta; });
+      if (arrived) shared.fade.value += (1 - shared.fade.value) * ease(2.2);
       dust.visible = bodies.visible = shared.fade.value > 0.004;
       if (!dust.visible) { tag?.classList.remove("is-shown"); return; }
-      shared.glow.value += (lit - shared.glow.value) * ease(lit ? 6 : 3);
-      shared.fall.value = main.leaving ? Math.min(1, (performance.now() - main.leaving) / 600) : 0;
+      shared.glow.value += ((lit ? 1 : 0) - shared.glow.value) * ease(lit ? 6 : 3);
       const reachOut = Math.max(center.x, width - center.x) / unit;
       const outer = Math.min(OUTER, Math.max(2.1, reachOut * 0.95));
       planets.forEach((planet, i) => shared.path.value[i].set(orbitOf(i, outer), planet.angle, planet.tilt, planet.node));
@@ -373,19 +262,19 @@ window.HamOrbits = ({THREE, scene, shadow, wake, still}) => {
       shared.reach.value = unit * shadow * 1.35;
       // Opened a little wider than the disk, so the orbits read as rings.
       shared.view.value.set(yaw, elevation + 0.3 * Math.cos(elevation));
-      shared.quiet.value.set(words.x, words.y - scroll, words.w, words.h);
-      shared.bottom.value = heroBottom - scroll;
+      shared.quiet.value.set(words.x, words.y, words.w, words.h);
+      shared.bottom.value = heroBottom;
       shared.ratio.value = ratio;
       dustGeometry.setDrawRange(0, width <= 800 ? DUST * 0.55 : DUST);
       const star = planets.findIndex(planet => planet.name === "pingcardia");
-      const named = star >= 0 && lit > 0 && !main.leaving && shared.fade.value > 0.6;
+      const named = star >= 0 && lit && shared.fade.value > 0.6;
       tag?.classList.toggle("is-shown", named);
       if (tag && named) {
         const at = locate(planets[star], shared.path.value[star].x);
         const gap = planets[star].radius * unit * at.near * 1.3 + 12;
         const flip = at.x > width - 150;
         const frame = tag.offsetParent.getBoundingClientRect();
-        tag.style.transform = `translate(${(at.x - frame.left).toFixed(1)}px, ${(at.y - frame.top).toFixed(1)}px) translate(${flip ? `calc(-100% - ${gap}px)` : `${gap}px`}, -50%)`;
+        tag.style.transform = `translate(${(at.x - frame.left).toFixed(1)}px, ${(at.y - frame.top - scrollY).toFixed(1)}px) translate(${flip ? `calc(-100% - ${gap}px)` : `${gap}px`}, -50%)`;
       }
     }
   };
