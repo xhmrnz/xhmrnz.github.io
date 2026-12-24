@@ -311,7 +311,7 @@
   /* ---------- where the hole sits: in the middle of its pad ---------- */
   const hero = document.getElementById("home");
   const pose = {x: 0, y: 0, unit: 1};
-  let orbits = null;
+  let orbits = null, hints = null;
   function plan() {
     // The canvas ends with the hero. Its ResizeObserver takes a new size from here.
     canvas.style.height = Math.ceil(hero.getBoundingClientRect().bottom + window.scrollY) + "px";
@@ -356,6 +356,7 @@
       ratio: renderer.getPixelRatio(), isPaused: paused
     });
   }
+  const settled = () => !drag && orbit.distanceToSquared(target) < 1e-4;
   function draw(now) {
     frame = 0;
     if (!ready || lost || document.hidden) return;
@@ -375,6 +376,7 @@
     if (orbit.distanceToSquared(target) <= 1e-8) orbit.copy(target);
     apply(delta);
     renderer.render(scene, camera);
+    if (!paused) hints?.update(now, {x: pose.x, y: pose.y, unit: pose.unit, elevation: orbit.y}, settled());
     // Step the resolution down on machines that cannot keep up.
     if (delta > 0.055 && delta < 0.15) slowFrames++;
     else slowFrames = Math.max(0, slowFrames - 0.5);
@@ -395,6 +397,7 @@
     button.hidden = !ready || lost;
     if (resetButton) resetButton.hidden = !ready || lost;
     pad.tabIndex = ready && !lost ? 0 : -1;
+    if (paused || lost) hints?.hide();
     document.documentElement.classList.toggle("motion-paused", paused);
     button.setAttribute("aria-pressed", String(paused));
     button.setAttribute("aria-label", paused ? "Play black hole animation" : "Pause black hole animation");
@@ -498,5 +501,6 @@
       orbits = null;
     } else orbits.measure();
   }
+  hints = window.HamHints?.({hero, pad, lens, table, FIELD, ROLL: -0.07}) || null;
   sync();
 })();
